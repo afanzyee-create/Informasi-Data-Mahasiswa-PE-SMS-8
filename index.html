@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Sidang & Seminar Semester 8</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- Alpine.js CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased" x-data="{
+  search: '',
+  filterStatus: 'Semua',
+  mahasiswa: [],
+  loading: true,
+
+  // PENTING: URL Web App dari Google Apps Script Anda tetap aman di sini
+  apiUrl: 'https://script.google.com/macros/s/AKfycbyceXqYEJTZKsCnviMbpmbb3y_pxgLcTLxnl4WO49q1PzjOg36O3bffq-e1LhR3aLeJmw/exec',
+
+  init() {
+    fetch(this.apiUrl)
+      .then(response => response.json())
+      .then(data => {
+        this.mahasiswa = data;
+        this.loading = false;
+      })
+      .catch(error => {
+        console.error('Gagal memuat data:', error);
+        this.loading = false;
+      });
+  }
+}" x-init="init()">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200 py-6 px-4 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <!-- Flex container untuk menyatukan Logo dan Teks Judul -->
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <!-- Elemen Gambar Logo -->
+        <div class="w-12 h-12 shrink-0 bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center border border-gray-200 shadow-sm">
+          <!-- Ganti URL di bawah ini dengan link logo universitas/sekolah Anda -->
+          <img src="https://i.ibb.co.com/pv9Nyhq3/Logo-Universitas-Nias.png" alt="Logo" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100?text=LOGO'">
+        </div>
+
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900"><u>INFORMASI DATA MAHASISWA</u></h1>
+        <p class="text-sm text-gray-500 mt-1">Prodi Pendidikan Ekonomi Semester 8</p>
+      </div>
+      <div class="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full text-sm font-semibold border border-emerald-100">
+        🎓 Total Pejuang: <span x-text="mahasiswa.length"></span> Mhs
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    
+    <!-- Filter & Search Bar -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+      <div class="w-full md:w-1/3">
+        <input
+          type="text"
+          placeholder="Cari nama, NIM, atau dosen..."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm"
+          x-model="search"
+        />
+      </div>
+      
+      <div class="flex gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+        <template x-for="status in ['Semua', 'Belum', 'Seminar', 'Sidang']">
+          <button
+            @click="filterStatus = status"
+            class="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
+            :class="filterStatus === status ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
+            x-text="status"
+          ></button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div x-show="loading" class="text-center py-12">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent mb-2"></div>
+      <p class="text-gray-500 text-sm animate-pulse">Memuat data pejuang skripsi...</p>
+    </div>
+
+<!-- Grid Kartu Mahasiswa -->
+    <div x-show="!loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style="display: none;" x-effect="if(!loading) $el.style.display='grid'">
+      <template x-for="mhs in mahasiswa.filter(m => (m.nama.toLowerCase().includes(search.toLowerCase()) || m.nim.includes(search) || m.pembimbing.toLowerCase().includes(search.toLowerCase())) && (filterStatus === 'Semua' || m.status === filterStatus))" :key="mhs.id">
+        
+        <!-- KARTU UTAMA (Ditambahkan class 'relative' dan 'overflow-hidden' agar toga besar tidak bocor keluar kartu) -->
+        <div class="relative overflow-hidden bg-white border border-gray-100 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+          
+          <!-- GAMBAR TOPI TOGA BESAR DI POJOK KANAN ATAS KARTU -->
+          <div 
+            class="absolute top-0 right-0 transform translate-x-2 -translate-y-2 text-6xl pointer-events-none select-none transition-transform duration-300 group-hover:scale-110"
+            :class="{
+              'text-amber-400/25 opacity-100': mhs.status === 'Sidang',
+              'text-blue-500/10 opacity-100': mhs.status === 'Seminar',
+              'text-gray-300/15 opacity-70': mhs.status === 'Belum'
+            }"
+          >
+            🎓
+          </div>
+
+          <div>
+            <!-- Info Utama: Foto + Identitas -->
+            <div class="flex gap-4 items-start mb-4 relative z-10"> <!-- Ditambah z-10 agar tulisan tetap di atas toga -->
+              <div class="w-20 shrink-0 aspect-[3/4] bg-gray-200 rounded-md overflow-hidden border border-gray-300 shadow-inner">
+                <img :src="mhs.foto" :alt="mhs.nama" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'">
+              </div>
+              
+              <div class="flex-1 min-w-0">
+                <span 
+                  class="inline-block text-[10px] px-2 py-0.5 rounded-full font-bold border mb-1 tracking-wide uppercase"
+                  :class="{
+                    'bg-green-100 text-green-800 border-green-200': mhs.status === 'Sidang',
+                    'bg-blue-100 text-blue-800 border-blue-200': mhs.status === 'Seminar',
+                    'bg-red-100 text-red-800 border-red-200 animate-pulse': mhs.status === 'Belum'
+                  }"
+                  x-text="mhs.status"
+                ></span>
+                <h3 class="font-bold text-gray-950 text-base leading-tight break-words text-wrap pr-6" x-text="mhs.nama"></h3>
+                <p class="text-xs text-gray-400 mt-0.5" x-text="mhs.nim"></p>
+              </div>
+            </div>
+            
+            <div class="border-t border-dashed border-gray-100 my-3"></div>
+            
+            <!-- Judul Skripsi -->
+            <p class="text-[11px] text-gray-400 font-semibold uppercase tracking-wider mb-0.5">Judul Skripsi</p>
+            <p class="text-sm text-gray-700 font-medium break-words text-wrap mb-3" x-text="'&ldquo;' + mhs.judul + '&rdquo;'"></p>
+            
+            <!-- Data Tim Dosen -->
+            <div class="bg-gray-50 rounded-lg p-3 space-y-2 text-xs border border-gray-100 mb-4">
+              <div>
+                <span class="text-gray-400 font-medium">Pembimbing:</span>
+                <p class="text-gray-700 font-semibold break-words text-wrap" x-text="mhs.pembimbing"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1 border-t border-gray-200/60">
+                <div>
+                  <span class="text-gray-400 font-medium">Penguji 1:</span>
+                  <p class="text-gray-700 font-semibold break-words text-wrap" x-text="mhs.penguji1"></p>
+                </div>
+                <div>
+                  <span class="text-gray-400 font-medium">Penguji 2:</span>
+                  <p class="text-gray-700 font-semibold break-words text-wrap" x-text="mhs.penguji2"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian Bawah Kartu -->
+          <div class="bg-gray-50 -mx-5 -mb-5 p-3 rounded-b-xl border-t border-gray-100 flex justify-between items-center text-xs text-gray-500 relative z-10">
+            <span>Tanggal Pelaksanaan:</span>
+            <span class="font-semibold text-gray-700" x-text="mhs.tanggal"></span>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Empty State -->
+    <div x-show="!loading && mahasiswa.filter(m => (m.nama.toLowerCase().includes(search.toLowerCase()) || m.nim.includes(search) || m.pembimbing.toLowerCase().includes(search.toLowerCase())) && (filterStatus === 'Semua' || m.status === filterStatus)).length === 0" class="text-center py-12 bg-white rounded-xl border border-dashed border-gray-200">
+      <p class="text-gray-400 text-sm">Tidak ada data mahasiswa atau dosen yang cocok.</p>
+    </div>
+  </main>
+
+</body>
+</html>
